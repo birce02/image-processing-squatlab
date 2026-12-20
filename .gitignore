@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+cache/
+outputs/
+data/uploads/
+data/videos/*
+!data/videos/.gitkeep
+data/test_cases/
+models/*.pt
+*.mp4
+*.webm
+.DS_Store
+Thumbs.db

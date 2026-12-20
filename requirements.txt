@@ -1,0 +1,11 @@
+# Tested with Python 3.12 (3.10 and 3.11 also work with mediapipe 0.10.18). NOT Python 3.13+.
+mediapipe==0.10.18      # bundles the Pose model (pose_landmark_full.tflite); pulls in opencv-contrib-python
+numpy<2                 # mediapipe 0.10.18 needs numpy 1.x
+scipy>=1.11
+tslearn>=0.6
+matplotlib>=3.7
+yt-dlp[default]>=2025.11.12       # only needed to download links (YouTube)
+ultralytics>=8.3   # second pose estimator (YOLOv8-pose); pulls in PyTorch (large download). Only needed for --pose yolo/fusion
+opencv-python<4.12   # ultralytics would otherwise pull a version that wants numpy 2
+flask>=3.0   # web interface (python app.py)
+imageio-ffmpeg>=0.5   # small bundled ffmpeg: re-encodes result videos to H.264 so browsers can play them, converts camera recordings

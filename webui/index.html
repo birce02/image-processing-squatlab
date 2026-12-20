@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SquatLab - squat form analyzer</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--line:#e1e6ee;--ink:#121826;--mute:#5d6b82;--blue:#257de0;--blue-d:#1b64be;--orange:#f47230;--green:#0a8f3c;--red:#d92d20;
+  --night:#0c1320;--night2:#16233a;--lime:#c6f432;--lime-d:#8fbf00;--r:16px;--shadow:0 1px 2px #0b132012,0 6px 18px #0b13200d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+:focus-visible{outline:3px solid var(--lime-d);outline-offset:2px}
+header{background:linear-gradient(90deg,var(--night),var(--night2));border-bottom:3px solid var(--lime);position:sticky;top:0;z-index:5}
+.bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.02em;color:#fff;display:flex;align-items:center;gap:10px;font-style:italic}
+.logo i{display:inline-block;width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--lime) 50%,var(--orange) 50%);transform:skew(-8deg)}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:none;padding:8px 14px;border-radius:99px;font:inherit;font-weight:600;color:#9fb0c6;cursor:pointer;transition:.15s}
+nav button:hover{color:#fff;background:#ffffff14}
+nav button.on{background:var(--lime);color:#0c1320}
+#lang{border:1px solid #ffffff40;background:transparent;border-radius:99px;padding:6px 12px;font:inherit;font-weight:700;color:#fff;cursor:pointer}
+#lang:hover{background:#ffffff1a}
+.warnb.alert{background:#fdeceb;border-color:#f0b4ae;border-left-color:var(--red);color:#8a1c14;font-weight:600}
+.tile.alert{border-top-color:var(--red)}.tile small{display:block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--mute)}.tile.alert small{color:var(--red)}
+.warnb{background:#fff4e5;border:1px solid #f5b25b;border-left:6px solid var(--orange);color:#7a4300;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 70px}
+.sec>h1{font-size:28px;font-weight:800;letter-spacing:-.01em;margin:0 0 20px;padding:24px 28px;color:#fff;border-radius:var(--r);
+  background:repeating-linear-gradient(115deg,#ffffff09 0 14px,transparent 14px 28px),linear-gradient(110deg,var(--night),var(--night2) 70%,#1d3a5c);box-shadow:inset 7px 0 0 var(--lime)}
+.sec>h1:has(+.sub){margin:0;border-radius:var(--r) var(--r) 0 0;padding-bottom:6px}
+.sec>.sub{margin:0 0 22px;padding:0 28px 22px;color:#b8c4d6;border-radius:0 0 var(--r) var(--r);
+  background:repeating-linear-gradient(115deg,#ffffff09 0 14px,transparent 14px 28px),linear-gradient(110deg,var(--night),var(--night2) 70%,#1d3a5c);box-shadow:inset 7px 0 0 var(--lime)}
+.sub code{background:#ffffff1a;color:#e6f0ff;padding:1px 6px;border-radius:5px}
+h2{font-size:18px;font-weight:700;margin:0 0 10px}
+h3{font-size:13px;margin:22px 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:700;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--lime-d)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+.tag.ref{background:var(--blue);color:#fff}.tag.usr{background:var(--orange);color:#fff}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 -20px 14px;padding:0 20px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:9px 12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--lime-d)}
+.pane{display:none}.pane.on{display:block}
+.drop{border:2px dashed #c3ccd9;border-radius:12px;padding:28px 12px;text-align:center;color:var(--mute);cursor:pointer;transition:.15s;background:#fafbfd}
+.drop:hover,.drop.over{border-color:var(--lime-d);background:#f6ffd9;color:#3d5200}
+input[type=text],input[type=number],select{font:inherit;padding:9px 11px;border:1px solid #c3ccd9;border-radius:10px;background:#fff;width:100%;color:var(--ink)}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--lime-d);outline:3px solid #c6f43255}
+input[type=number]{width:100px}
+label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;border:1px solid #c3ccd9;background:#fff;padding:9px 15px;border-radius:10px;cursor:pointer;color:var(--ink);transition:.12s}
+.btn:hover{background:#f1f4f8;border-color:#9fb0c6}
+.btn.primary{background:linear-gradient(135deg,#d7ff4a,var(--lime-d));border-color:var(--lime-d);color:#0c1320;font-weight:800;box-shadow:0 4px 14px #8fbf0059}
+.btn.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.big{padding:14px 34px;font-size:17px;border-radius:12px;letter-spacing:.02em}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+video{width:100%;border-radius:12px;background:#000;max-height:360px}
+.chosen{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;display:none}
+.chosen.on{display:block}
+.meta{color:var(--mute);font-size:13px;margin:6px 0 10px;word-break:break-all}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lib{display:grid;gap:8px}
+.lib button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;transition:.12s}
+.lib button:hover{border-color:var(--lime-d);background:#f8ffe3}
+.lib small{color:var(--mute);display:block}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.opts p{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.runbar{display:flex;align-items:center;gap:16px;margin:24px 0;flex-wrap:wrap}
+.msg{color:var(--red);font-size:14px;font-weight:600}
+.prog{display:none;margin-top:6px}.prog.on{display:block}
+.steps{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.steps div{flex:1;min-width:150px;padding:10px 14px;border-radius:12px;background:#e3e8ef;color:var(--mute);font-size:13px;font-weight:600}
+.steps div.act{background:var(--night);color:var(--lime);animation:pulse 1.4s ease-in-out infinite}
+.steps div.ok{background:#e9f9b8;color:#3d5200}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #c6f43266}}
+pre.log{background:var(--night);color:#cfd8e6;border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;max-height:170px;overflow:auto;margin:0;white-space:pre-wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:6px 0 4px}
+.tile{background:#fff;border:1px solid var(--line);border-top:4px solid var(--lime-d);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:32px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.tile span{color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:700;font-size:12.5px;background:#f6f8fb}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar-in{height:9px;border-radius:99px;background:#e3e8ef;overflow:hidden;min-width:70px}.bar-in i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--lime-d));border-radius:99px}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.imgs figure{margin:0}.imgs img{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.dl a{margin-right:14px;color:var(--blue-d);font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:6px 0 12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{background:#fff8e6;border:1px solid #f5dd9b;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.hl td{background:#f6ffd9;font-weight:600}
+.cam{position:relative}.cam .count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:90px;font-weight:800;color:#fff;text-shadow:0 2px 12px #000a}
+.cam .rectag{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;display:none}
+.sec{display:none}.sec.on{display:block}
+.uplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.upit{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fafbfd}.upit video{max-height:150px}.upit .meta{margin:6px 0}.btn.del{padding:4px 10px;color:var(--red);border-color:#f0b4ae;background:#fff}.btn.del:hover{background:#fdeceb;border-color:var(--red)}.hist{cursor:pointer}.hist:hover td{background:#f6ffd9}
+ol li{margin-bottom:6px}
+@media(max-width:700px){.bar{flex-wrap:wrap;gap:8px 12px}nav{order:3;width:100%;margin-left:0;overflow-x:auto}nav button{padding:7px 11px;white-space:nowrap}#lang{margin-left:auto}.sec>h1{font-size:23px;padding:18px 20px}.sec>.sub{padding:0 20px 18px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo"><i></i>SquatLab</div>
+  <nav>
+    <button data-sec="analyze" class="on">Analyze</button>
+    <button data-sec="history">History</button>
+    <button data-sec="evidence">Test evidence</button>
+    <button data-sec="about">How it works</button>
+  </nav>
+  <button id="lang" title="Language / Dil">EN</button>
+</div></header>
+
+<main>
+<!-- ================================================================= ANALYZE -->
+<section id="analyze" class="sec on">
+  <h1>Compare a squat with a reference</h1>
+  <p class="sub">Pick a reference video and your own video (a file, a YouTube link, or record with your camera). One repetition or a whole set works.</p>
+
+  <div class="grid2">
+    <div class="card" id="box-ref"><span class="tag ref">1 · Reference</span><h2>The correct squat</h2></div>
+    <div class="card" id="box-usr"><span class="tag usr">2 · You</span><h2>Your squat</h2></div>
+  </div>
+
+  <details class="card" style="margin-top:18px" id="opts">
+    <summary>Settings (optional - the defaults work for most videos)</summary>
+    <div class="opts">
+      <div><label>Pose estimator</label>
+        <select id="o-pose"><option value="mediapipe">MediaPipe (default, fast)</option><option value="fusion">Fusion: MediaPipe + YOLOv8-pose</option><option value="yolo">YOLOv8-pose only</option></select>
+        <p>Fusion recovers hidden or missed landmarks but is 3-4x slower and needs PyTorch (ultralytics). YOLO alone is less stable (see Test evidence).</p></div>
+      <div><label>Repetition threshold (knee drop, degrees)</label><input type="number" id="o-drop" value="12" min="3" max="40" step="1">
+        <p>Lower it (e.g. 8) for very shallow squats; raise it if small movements are counted as repetitions.</p></div>
+      <div><label>Facing direction</label>
+        <select id="o-mirror"><option value="auto">Auto: mirror the reference if we face opposite ways</option><option value="off">Never mirror</option><option value="on">Always mirror the reference</option></select>
+        <p>Filmed from the other side? The reference is flipped (and left/right swapped) so the near limb meets the near limb.</p></div>
+      <div><label>Body proportions</label>
+        <select id="o-prop"><option value="none">Scale only</option><option value="adapt">Adapt to my body (trunk, thigh, shank)</option></select>
+        <p>Scale only: the whole reference skeleton gets one scale. Adapt: it is rebuilt with your bone lengths, keeping its directions.</p></div>
+      <div><label>Body point that is centred</label>
+        <select id="o-anchor"><option value="ankle">Ankles</option><option value="pelvis">Pelvis</option></select></div>
+      <div><label>Camera tilt correction</label>
+        <select id="o-rot"><option value="none">Off</option><option value="global">One rotation for the whole clip (Procrustes)</option></select>
+        <p>Use only if your camera is visibly tilted.</p></div>
+      <div><label>Reference repetition used as template</label><input type="number" id="o-refrep" min="1" placeholder="auto">
+        <p>Only if the reference video contains several repetitions. Empty = the most typical one.</p></div>
+      <div><label>DTW band (fraction of length)</label><input type="number" id="o-band" value="0.35" min="0.1" max="1" step="0.05"></div>
+      <div><label>Arm weight in the overall match (0-1)</label><input type="number" id="o-armw" value="0.3" min="0" max="1" step="0.1">
+        <p>The whole body is still compared and drawn. 1 = arms count like legs, 0.3 = arms count less (squat is mostly legs and trunk).</p></div>
+      <div><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="o-nosplit"> Treat my selection as ONE movement (no repetition splitting)</label></div>
+    </div>
+  </details>
+
+  <div class="runbar">
+    <button class="btn primary big" id="go" disabled>Compare</button>
+    <span class="msg" id="msg"></span>
+  </div>
+  <div class="prog" id="prog">
+    <div class="steps" id="steps"><div>1 · Pose estimation</div><div>2 · Time alignment</div><div>3 · Space alignment</div><div>4 · Rendering</div></div>
+    <pre class="log" id="log"></pre>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- ================================================================= HISTORY -->
+<section id="history" class="sec">
+  <h1>Earlier comparisons</h1><p class="sub">Every comparison started here is kept in <code>outputs/web/</code>. Click a row to open it.</p>
+  <div class="card"><table id="hist-t"><thead><tr><th>When</th><th>Reference</th><th>User</th><th class="n">Reps</th><th>Overall match per repetition</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="hist-res" style="margin-top:20px"></div>
+  <h3>Recordings and uploaded files</h3>
+  <div class="card"><div id="up-list" class="uplist"></div><p class="hint">Webcam recordings and files you uploaded are kept in <code>data/uploads/</code>. Delete the ones you no longer need. Included videos and YouTube downloads are not listed here.</p></div>
+</section>
+
+<!-- ================================================================= EVIDENCE -->
+<section id="evidence" class="sec">
+  <h1>Test evidence</h1>
+  <p class="sub">Numbers from the test scripts (<code>evaluate.py</code>, <code>compare_pose.py</code>, <code>temporal_experiment.py</code>, <code>procrustes_demo.py</code>). The test videos are made from the reference video, so the true answer is known.</p>
+  <div id="ev"></div>
+</section>
+
+<!-- ================================================================= ABOUT -->
+<section id="about" class="sec">
+  <h1>How it works</h1>
+  <div class="card">
+    <ol>
+      <li><b>Pose:</b> MediaPipe Pose finds 13 body landmarks in every frame (optionally combined with YOLOv8-pose). Low-confidence points are interpolated if the gap is short, otherwise marked uncertain (grey) and not judged.</li>
+      <li><b>Repetitions:</b> the knee angle is followed over time; every deep valley is one repetition.</li>
+      <li><b>Time:</b> each repetition is matched to the reference with Dynamic Time Warping on joint angles (knee, hip, trunk, shoulder, elbow), so different speeds and pauses do not matter.</li>
+      <li><b>Space:</b> the reference skeleton is moved onto your body: one scale for the whole body and the whole video, ankles on ankles. No limb is scaled, rotated or squeezed on its own, so real differences stay visible.</li>
+      <li><b>Feedback:</b> blue = reference, orange = you. <span class="good">Green</span> halo = limb direction matches, <span class="bad">red</span> halo = differs by more than 15°, grey = not reliable.</li>
+    </ol>
+    <p class="hint">Limits: one person, fixed camera, whole body in the image; a side-view reference compared with a front-view video will show differences that are not movement errors. The 3D coordinates are estimated from the 2D video, not measured.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TR={"Repetition(s) {list} may be unreliable: the knee angle was measured in too few frames. Their numbers are shown but should not be trusted.":"{list}. tekrar güvenilmez olabilir: diz açısı çok az karede ölçülebildi. Sayıları gösteriliyor ama güvenilmemeli.",
+"The camera may be tilted by about {d}°: trunk, thighs and shanks are all rotated the same way. If the camera really is tilted, set “Camera tilt correction” to one rotation for the whole clip in the settings and compare again. If you really leaned that way, ignore this.":"Kamera yaklaşık {d}° eğik olabilir: gövde, uyluklar ve kavallar hep aynı yöne dönmüş. Kamera gerçekten eğikse ayarlardan “Kamera eğim düzeltmesi”ni “Tüm klip için tek dönüş” yapıp yeniden karşılaştır. Gerçekten o yöne eğildiysen bunu yok say.",
+"Overall match is high, but {limb} differs (only {p}% match).":"Genel uyum yüksek olsa da {limb} farklı (yalnızca %{p} uyum).",
+"The weakest limb, {limb}, matches only {p}%.":"En zayıf uzuv olan {limb} yalnızca %{p} uyuyor.",
+"overall match (whole body, arms weigh less)":"Genel uyum (tüm vücut, kollar daha az ağırlıklı)","Arm weight in the overall match (0-1)":"Genel uyumda kol ağırlığı (0-1)","The whole body is still compared and drawn. 1 = arms count like legs, 0.3 = arms count less (squat is mostly legs and trunk).":"Tüm vücut yine karşılaştırılır ve çizilir. 1 = kollar bacaklar kadar sayılır, 0,3 = kollar daha az sayılır (squat çoğunlukla bacak ve gövdedir).","weakest limb":"en zayıf uzuv","Overall match":"Genel uyum","Weakest limb":"En zayıf uzuv","not enough data":"yeterli veri yok",
+"A high percentage means the movement looks similar to the reference. It does not mean the squat is performed correctly.":"Yüksek yüzde, hareketin referansa benzediği anlamına gelir. Squat'ın doğru yapıldığı anlamına gelmez.","Recordings and uploaded files":"Kayıtlar ve yüklenen dosyalar","Webcam recordings and files you uploaded are kept in":"Kamera kayıtların ve yüklediğin dosyalar şurada saklanır:",". Delete the ones you no longer need. Included videos and YouTube downloads are not listed here.":". Artık gerekmeyenleri sil. Hazır videolar ve YouTube indirmeleri burada listelenmez.",
+"Delete":"Sil","Delete this comparison from the history?":"Bu karşılaştırma geçmişten silinsin mi?","Also delete the recorded or uploaded video it used (only if no other comparison uses it)?":"Kullandığı kayıtlı veya yüklenen video da silinsin mi (başka karşılaştırma kullanmıyorsa)?","Could not delete.":"Silinemedi.","used":"kullanıldı","No recordings or uploaded files.":"Kayıt veya yüklenen dosya yok.","Delete this video file permanently?":"Bu video dosyası kalıcı olarak silinsin mi?","Camera views differ: the reference is a {ref} view, yours is a {usr} view ({d}° apart). A 2D comparison cannot remove this, so the differences below may come from the camera angle and not from your movement. For a fair result film from the same side as the reference.":"Kamera açıları farklı: referans {ref}, sen {usr} görünüyorsun (aralarında {d}° fark var). 2B karşılaştırma bunu ortadan kaldıramaz; aşağıdaki farklar hareketinden değil kamera açısından kaynaklanıyor olabilir. Adil bir sonuç için referansla aynı taraftan çek.",
+"front":"önden","three-quarter":"3/4 açıdan","side":"yandan","unknown":"bilinmiyor","Camera view reference / you":"Kamera açısı referans / sen",
+"Use the same view as the reference: if the reference is filmed from the side, stand sideways too. Different views make the comparison unfair.":"Referansla aynı açıyı kullan: referans yandan çekilmişse sen de yan dur. Farklı açılar karşılaştırmayı adaletsiz yapar.","trunk":"gövde","L upper arm":"Sol üst kol","L forearm":"Sol ön kol","R upper arm":"Sağ üst kol","R forearm":"Sağ ön kol","L thigh":"Sol uyluk","L shank":"Sol kaval","R thigh":"Sağ uyluk","R shank":"Sağ kaval","pose err °":"poz hatası °","missing %":"eksik %","Squat Alignment": "Squat Hizalama", "Analyze": "Analiz", "History": "Geçmiş", "Test evidence": "Test kanıtları", "How it works": "Nasıl çalışır", "Compare a squat with a reference": "Squat'ı bir referansla karşılaştır", "Pick a reference video and your own video (a file, a YouTube link, or record with your camera). One repetition or a whole set works.": "Bir referans video ve kendi videonu seç (dosya, YouTube bağlantısı veya kameradan kayıt). Tek bir tekrar da, tam bir set de çalışır.", "1 · Reference": "1 · Referans", "The correct squat": "Doğru squat", "2 · You": "2 · Sen", "Your squat": "Senin squat'ın", "Settings (optional - the defaults work for most videos)": "Ayarlar (isteğe bağlı - varsayılanlar çoğu video için yeterli)", "Pose estimator": "Poz tahmincisi", "MediaPipe (default, fast)": "MediaPipe (varsayılan, hızlı)", "Fusion: MediaPipe + YOLOv8-pose": "Füzyon: MediaPipe + YOLOv8-pose", "YOLOv8-pose only": "Yalnızca YOLOv8-pose", "Fusion recovers hidden or missed landmarks but is 3-4x slower and needs PyTorch (ultralytics). YOLO alone is less stable (see Test evidence).": "Füzyon, gizli veya kaçan eklem noktalarını kurtarır ama 3-4 kat yavaştır ve PyTorch (ultralytics) gerektirir. Tek başına YOLO daha az kararlıdır (bkz. Test kanıtları).", "Repetition threshold (knee drop, degrees)": "Tekrar eşiği (diz açısı düşüşü, derece)", "Lower it (e.g. 8) for very shallow squats; raise it if small movements are counted as repetitions.": "Çok sığ squatlar için düşür (örn. 8); küçük hareketler tekrar sayılıyorsa yükselt.", "Facing direction": "Bakış yönü", "Auto: mirror the reference if we face opposite ways": "Otomatik: ters yöne bakıyorsak referansı aynala", "Never mirror": "Hiç aynalama", "Always mirror the reference": "Referansı her zaman aynala", "Filmed from the other side? The reference is flipped (and left/right swapped) so the near limb meets the near limb.": "Diğer taraftan mı çektin? Referans çevrilir (sol/sağ da değişir), böylece yakın uzuv yakın uzuvla eşleşir.", "Body proportions": "Vücut oranları", "Adapt to my body (trunk, thigh, shank)": "Vücuduma uyarla (gövde, uyluk, kaval)", "Scale only": "Yalnızca ölçek", "Scale only: the whole reference skeleton gets one scale. Adapt: it is rebuilt with your bone lengths, keeping its directions.": "Yalnızca ölçek: tüm referans iskelete tek bir ölçek uygulanır. Uyarla: iskelet senin kemik uzunluklarınla yeniden kurulur, yönleri korunur.", "Body point that is centred": "Ortalanan vücut noktası", "Ankles": "Ayak bilekleri", "Pelvis": "Leğen", "Camera tilt correction": "Kamera eğim düzeltmesi", "Off": "Kapalı", "One rotation for the whole clip (Procrustes)": "Tüm klip için tek dönüş (Procrustes)", "Use only if your camera is visibly tilted.": "Yalnızca kameran gözle görülür biçimde eğikse kullan.", "Reference repetition used as template": "Şablon olarak kullanılan referans tekrarı", "auto": "otomatik", "end": "son", "Only if the reference video contains several repetitions. Empty = the most typical one.": "Yalnızca referans videoda birden çok tekrar varsa. Boş = en tipik olan.", "DTW band (fraction of length)": "DTW bandı (uzunluğun oranı)", "Treat my selection as ONE movement (no repetition splitting)": "Seçimimi TEK bir hareket say (tekrarlara bölme)", "Compare": "Karşılaştır", "1 · Pose estimation": "1 · Poz tahmini", "2 · Time alignment": "2 · Zaman hizalama", "3 · Space alignment": "3 · Uzay hizalama", "4 · Rendering": "4 · Video oluşturma", "Earlier comparisons": "Önceki karşılaştırmalar", "Every comparison started here is kept in": "Burada başlatılan her karşılaştırma şurada saklanır:", ". Click a row to open it.": ". Açmak için bir satıra tıkla.", "When": "Zaman", "Reference": "Referans", "User": "Kullanıcı", "Reps": "Tekrar", "Match per repetition": "Tekrar başına eşleşme", "Nothing yet.": "Henüz yok.", "Numbers from the test scripts (": "Test betiklerinden sayılar (", "). The test videos are made from the reference video, so the true answer is known.": "). Test videoları referans videodan üretildiği için doğru cevap bilinir.", "Pose:": "Poz:", "MediaPipe Pose finds 13 body landmarks in every frame (optionally combined with YOLOv8-pose). Low-confidence points are interpolated if the gap is short, otherwise marked uncertain (grey) and not judged.": "MediaPipe Pose her karede 13 vücut noktası bulur (istenirse YOLOv8-pose ile birleştirilir). Güveni düşük noktalar boşluk kısaysa tamamlanır, değilse belirsiz (gri) işaretlenir ve değerlendirilmez.", "Repetitions:": "Tekrarlar:", "the knee angle is followed over time; every deep valley is one repetition.": "diz açısı zaman içinde izlenir; her derin çukur bir tekrardır.", "Time:": "Zaman:", "each repetition is matched to the reference with Dynamic Time Warping on joint angles (knee, hip, trunk, shoulder, elbow), so different speeds and pauses do not matter.": "her tekrar, eklem açıları (diz, kalça, gövde, omuz, dirsek) üzerinde Dinamik Zaman Bükme (DTW) ile referansla eşlenir; böylece farklı hızlar ve duraklamalar sorun olmaz.", "Space:": "Uzay:", "the reference skeleton is moved onto your body: one scale for the whole body and the whole video, ankles on ankles. No limb is scaled, rotated or squeezed on its own, so real differences stay visible.": "referans iskelet senin vücudunun üstüne taşınır: tüm vücut ve tüm video için tek ölçek, bilekler bileklerin üstüne. Hiçbir uzuv ayrı ölçeklenmez, döndürülmez veya sıkıştırılmaz, böylece gerçek farklar görünür kalır.", "Feedback:": "Geri bildirim:", "blue = reference, orange = you.": "mavi = referans, turuncu = sen.", "Green": "Yeşil", "halo = limb direction matches,": "halka = uzuv yönü eşleşiyor,", "red": "kırmızı", "halo = differs by more than 15°, grey = not reliable.": "halka = 15°'den fazla fark var, gri = güvenilir değil.", "Limits: one person, fixed camera, whole body in the image; a side-view reference compared with a front-view video will show differences that are not movement errors. The 3D coordinates are estimated from the 2D video, not measured.": "Sınırlar: tek kişi, sabit kamera, tüm vücut görüntüde; yandan çekilmiş bir referansı önden çekilmiş videoyla karşılaştırmak hareket hatası olmayan farklar gösterir. 3B koordinatlar 2B videodan tahmin edilir, ölçülmez.", "Included videos": "Hazır videolar", "Upload file": "Dosya yükle", "YouTube link": "YouTube bağlantısı", "Record with camera": "Kameradan kayıt", "Loading…": "Yükleniyor…", "Drop a video here or click to choose": "Videoyu buraya bırak veya seçmek için tıkla", "Video link": "Video bağlantısı", "Download": "İndir", "Downloads up to 720p with yt-dlp (needs internet). Use the time window below to cut out the squats. Respect the creator's rights; course use only.": "yt-dlp ile 720p'ye kadar indirir (internet gerekir). Squatları kesmek için aşağıdaki zaman aralığını kullan. İçerik sahibinin haklarına saygı göster; yalnızca ders için kullan.", "● REC": "● KAYIT", "Start camera": "Kamerayı aç", "Turn camera off": "Kamerayı kapat", "Countdown (s)": "Geri sayım (sn)", "Record": "Kaydet", "Stop": "Durdur", "Stand so your whole body is visible from head to feet, camera fixed (side or three-quarter view like the reference), good light. The camera only works on": "Tüm vücudun baştan ayağa görünecek şekilde dur, kamera sabit olsun (referans gibi yan veya 3/4 açı), ışık iyi olsun. Kamera yalnızca", "or https.": "veya https üzerinde çalışır.", "Use only this part (seconds, optional)": "Yalnızca bu bölümü kullan (saniye, isteğe bağlı)", "From": "Başlangıç", "To": "Bitiş", "⟵ now": "⟵ şimdi", "Play the video, pause where the squat starts / ends and press “now”.": "Videoyu oynat, squat'ın başladığı / bittiği yerde durdur ve “şimdi” düğmesine bas.", "No videos in data/videos yet - use another tab.": "data/videos içinde henüz video yok - başka sekmeyi kullan.", "Uploading…": "Yükleniyor…", "Done.": "Tamam.", "Downloading… this can take a minute.": "İndiriliyor… bu bir dakika sürebilir.", "Downloaded.": "İndirildi.", "Camera on. Step back until you are fully in the picture.": "Kamera açık. Tamamen görüntüye girene kadar geri çekil.", "Camera running": "Kamera çalışıyor", "Could not open the camera: ": "Kamera açılamadı: ", "Processing the recording…": "Kayıt işleniyor…", "Recording saved and selected below.": "Kayıt kaydedildi ve aşağıda seçildi.", "Recording… do your squat(s), then press Stop.": "Kayıt yapılıyor… squat'ı yap, sonra Durdur'a bas.", "Stop the recording first, then turn the camera off.": "Önce kaydı durdur, sonra kamerayı kapat.", "Camera is off. Your recording (if any) stays selected below.": "Kamera kapalı. Kaydın (varsa) aşağıda seçili kalır.", "Choose both videos to start.": "Başlamak için iki videoyu da seç.", "Waiting for the server…": "Sunucu bekleniyor…", "If this stays, look at the PowerShell window and open the History tab later.": "Bu sürerse PowerShell penceresine bak ve sonra Geçmiş sekmesini aç.", "s (still working - the rendering step is the slowest)": "sn (çalışıyor - video oluşturma en yavaş adımdır)", "The result is ready but could not be shown": "Sonuç hazır ama gösterilemedi", "Open the History tab.": "Geçmiş sekmesini aç.", "Result": "Sonuç", "of limbs match on average": "uzuv ortalama olarak eşleşiyor", "pose difference after DTW": "DTW sonrası poz farkı", "landmark distance, % of height": "eklem noktası mesafesi, boy %", "reference": "referans", "you": "sen", "limb matches": "uzuv eşleşiyor", "limb differs (>15°)": "uzuv farklı (>15°)", "not reliable": "güvenilir değil", "The video could not be written.": "Video yazılamadı.", "If the video does not play in your browser, install ffmpeg (then it is re-encoded to H.264) or open the downloaded file.": "Video tarayıcıda oynamazsa ffmpeg kur (o zaman H.264'e dönüştürülür) veya indirilen dosyayı aç.", "Per repetition": "Tekrar başına", "#": "#", "Time (s)": "Süre (sn)", "Tempo": "Tempo", "Depth (knee °)": "Derinlik (diz °)", "Template depth": "Şablon derinliği", "Pose diff (°)": "Poz farkı (°)", "Limbs matching": "Eşleşen uzuvlar", "Biggest difference": "En büyük fark", "Tempo > 1 = slower than the reference repetition. Depth = smallest knee angle (smaller = deeper).": "Tempo > 1 = referans tekrardan yavaş. Derinlik = en küçük diz açısı (küçük = daha derin).", "Where you differ (angle, aligned)": "Nerede farklısın (açı, hizalanmış)", "Details": "Ayrıntılar", "Reference mirrored": "Referans aynalandı", "yes": "evet", "no": "hayır", "Estimator": "Tahminci", "Scale user / reference": "Ölçek kullanıcı / referans", "Bone factors trunk / thigh / shank": "Kemik çarpanları gövde / uyluk / kaval", "Rotation applied": "Uygulanan dönüş", "Reference repetitions (template)": "Referans tekrarları (şablon)", "Landmarks missing: reference / you": "Eksik noktalar: referans / sen", "Pose difference equal / linear / DTW": "Poz farkı eşit / doğrusal / DTW", "Landmark distance none / time / space / both": "Nokta mesafesi hiçbiri / zaman / uzay / ikisi", "Figures": "Şekiller", "Time alignment: DTW path and reference frame matched to each of your frames.": "Zaman hizalama: DTW yolu ve her karen için eşleşen referans karesi.", "Limb differences over time.": "Zaman içinde uzuv farkları.", "Repetitions of your set.": "Setindeki tekrarlar.", "Same frame without alignment, time only, space only, and both.": "Aynı kare: hizalamasız, yalnızca zaman, yalnızca uzay ve ikisi birden.", "Frame with the biggest difference.": "En büyük farkın olduğu kare.", "Ablation video (4 panels)": "Ablasyon videosu (4 panel)", "No alignment · time only · space only · both: shows what each step contributes.": "Hizalamasız · yalnızca zaman · yalnızca uzay · ikisi: her adımın katkısını gösterir.", "Left trunk": "Sol gövde", "Right trunk": "Sağ gövde", "Left upper arm": "Sol üst kol", "Left forearm": "Sol ön kol", "Right upper arm": "Sağ üst kol", "Right forearm": "Sağ ön kol", "Left thigh": "Sol uyluk", "Left shank": "Sol kaval", "Right thigh": "Sağ uyluk", "Right shank": "Sağ kaval", "repetition found": "tekrar bulundu", "repetitions found": "tekrar bulundu", "without": "DTW olmadan", "no alignment": "hizalamasız", "1 · Alignment with known truth": "1 · Bilinen gerçekle hizalama", "Test video": "Test videosu", "Pose error, equal index": "Poz hatası, eşit indeks", "linear": "doğrusal", "Landmark error: none": "Nokta hatası: hizalamasız", "both": "ikisi", "Pose error: joint-angle difference between the reference frame the method picked and the true one. Landmark error in % of body height.": "Poz hatası: yöntemin seçtiği referans karesi ile gerçeği arasındaki eklem açısı farkı. Nokta hatası boy yüzdesi olarak.", "2 · Which pose estimator?": "2 · Hangi poz tahmincisi?", "* real pair has no ground truth: feature RMSE shown. YOLO alone finds a spurious repetition in the reference video (jittery standing knee angle) and picks the wrong template; fusion helps when landmarks are hidden.": "* gerçek çiftin doğru cevabı yok: özellik RMSE gösterilir. Tek başına YOLO referans videoda sahte bir tekrar bulur (ayakta dururken titrek diz açısı) ve yanlış şablonu seçer; füzyon noktalar gizliyken yardımcı olur.", "3 · Why DTW, and why these features?": "3 · Neden DTW ve neden bu özellikler?", "Method": "Yöntem", "mean": "ortalama", "Mean joint-angle error (°) against ground truth. DTW on joint angles beats linear scaling and key-pose alignment; raw coordinates are poor features. The feature weights make no measurable difference on these single-person tests.": "Gerçeğe göre ortalama eklem açısı hatası (°). Eklem açıları üzerinde DTW, doğrusal ölçeklemeyi ve anahtar poz hizalamasını geçer; ham koordinatlar zayıf özelliklerdir. Özellik ağırlıkları bu tek kişilik testlerde ölçülebilir fark yaratmaz.", "4 · One consistent transform vs. per-frame Procrustes": "4 · Tek tutarlı dönüşüm ve kare başına Procrustes", "ours": "bizimki", "per-frame Procrustes": "kare başına Procrustes", "Trunk lean difference shown (true: 25°)": "Gösterilen gövde eğimi farkı (gerçek: 25°)", "Leg difference shown (true: 0°)": "Gösterilen bacak farkı (gerçek: 0°)", "Legs falsely flagged red": "Yanlışlıkla kırmızı işaretlenen bacaklar", "Mean joint distance (% height)": "Ortalama eklem mesafesi (% boy)", "A per-frame fit brings joints closer only by rotating real errors away and spreading them over correct limbs.": "Kare başına uydurma, eklemleri yalnızca gerçek hataları döndürüp doğru uzuvlara yayarak yaklaştırır.", "5 · Body proportions": "5 · Vücut oranları", "A skeleton rebuilt with trunk ×0.88, thigh ×1.18, shank ×1.10: landmark error": "Gövde ×0,88, uyluk ×1,18, kaval ×1,10 ile yeniden kurulan iskelet: nokta hatası", "with scale only →": "yalnızca ölçekle →", "with proportion adaptation.": "oran uyarlamasıyla.", "Run": "Şunları çalıştır:", "and": "ve", "to fill this page.": "bu sayfayı doldurmak için.", "Different speed + 1 s pause": "Farklı hız + 1 sn duraklama", "Different position and size": "Farklı konum ve boyut", "Speed + position + size": "Hız + konum + boyut", "Legs hidden for 1.3 s": "Bacaklar 1,3 sn gizli", "Camera tilted 8°": "Kamera 8° eğik", "Tilted 8°, rotation correction on": "8° eğik, dönüş düzeltmesi açık", "Set of 10 repetitions, slowing down": "10 tekrarlık set, yavaşlayan", "Two real people": "İki gerçek kişi"};
+let LANG='tr'; try{LANG=localStorage.getItem('lang')||'tr'}catch(e){}
+const t=s=>LANG==='tr'&&TR[s]?TR[s]:s;
+function trNode(root){
+  if(LANG!=='tr'||!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;
+  while(n=w.nextNode())list.push(n);
+  list.forEach(n=>{const s=n.nodeValue,k=s.trim();if(k&&TR[k])n.nodeValue=s.replace(k,TR[k])});
+  root.querySelectorAll('[placeholder]').forEach(e=>{const k=e.getAttribute('placeholder');if(TR[k])e.setAttribute('placeholder',TR[k])});
+}
+document.documentElement.lang=LANG;
+$('#lang').textContent=LANG==='tr'?'EN':'TR';
+$('#lang').onclick=()=>{try{localStorage.setItem('lang',LANG==='tr'?'en':'tr')}catch(e){} location.reload()};
+trNode($('header'));trNode($('main'));
+const sel={ref:null,usr:null};
+const fmt=(v,d=1)=>v==null||isNaN(v)?'-':(+v).toFixed(d);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- navigation */
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.sec').forEach(s=>s.classList.toggle('on',s.id===b.dataset.sec));
+  if(b.dataset.sec==='history')loadHistory(); if(b.dataset.sec==='evidence')loadEvidence();
+});
+
+/* ---------- source pickers */
+function buildSource(role){
+  const box=$('#box-'+role), isUser=role==='usr';
+  const tabs=[['lib','Included videos'],['file','Upload file'],['yt','YouTube link']]; if(isUser)tabs.push(['cam','Record with camera']);
+  box.insertAdjacentHTML('beforeend',`
+   <div class="tabs">${tabs.map(([k,t],i)=>`<button data-k="${k}" class="${i?'':'on'}">${t}</button>`).join('')}</div>
+   <div class="pane on" data-k="lib"><div class="lib" id="lib-${role}">Loading…</div></div>
+   <div class="pane" data-k="file">
+     <div class="drop" id="drop-${role}">Drop a video here or click to choose<br><small>mp4, mov, webm, mkv</small></div>
+     <input type="file" accept="video/*" hidden id="file-${role}"><div class="hint" id="up-${role}"></div></div>
+   <div class="pane" data-k="yt">
+     <label>Video link</label><div class="row"><input type="text" id="yt-${role}" placeholder="https://www.youtube.com/watch?v=…" style="flex:1"><button class="btn" id="ytgo-${role}">Download</button></div>
+     <div class="hint" id="ytmsg-${role}">Downloads up to 720p with yt-dlp (needs internet). Use the time window below to cut out the squats. Respect the creator's rights; course use only.</div></div>
+   ${isUser?`<div class="pane" data-k="cam">
+     <div class="cam"><video id="camv" autoplay muted playsinline></video><div class="count" id="count"></div><div class="rectag" id="rectag">● REC</div></div>
+     <div class="row" style="margin-top:10px">
+       <button class="btn" id="cam-on">Start camera</button>
+       <button class="btn" id="cam-off" disabled>Turn camera off</button>
+       <div><label>Countdown (s)</label><input type="number" id="cam-cd" value="5" min="0" max="15"></div>
+       <button class="btn rec" id="cam-rec" disabled>Record</button><button class="btn" id="cam-stop" disabled>Stop</button></div>
+     <div class="hint">Stand so your whole body is visible from head to feet, camera fixed (side or three-quarter view like the reference), good light. The camera only works on <b>localhost</b> or https.</div>
+     <div class="hint">Use the same view as the reference: if the reference is filmed from the side, stand sideways too. Different views make the comparison unfair.</div>
+     <div class="hint" id="cam-msg"></div></div>`:''}
+   <div class="chosen" id="chosen-${role}"></div>`);
+  $$('.tabs button',box).forEach(b=>b.onclick=()=>{
+    $$('.tabs button',box).forEach(x=>x.classList.toggle('on',x===b));
+    $$('.pane',box).forEach(p=>p.classList.toggle('on',p.dataset.k===b.dataset.k));
+  });
+  const drop=$('#drop-'+role), fi=$('#file-'+role);
+  drop.onclick=()=>fi.click(); fi.onchange=()=>fi.files[0]&&upload(role,fi.files[0]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}; drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');e.dataTransfer.files[0]&&upload(role,e.dataTransfer.files[0])};
+  $('#ytgo-'+role).onclick=()=>youtube(role);
+  if(isUser)camSetup();
+  trNode(box);
+}
+async function upload(role,file){
+  const h=$('#up-'+role); h.textContent=t('Uploading…')+' '; const fd=new FormData(); fd.append('file',file);
+  try{const r=await fetch('/api/upload',{method:'POST',body:fd}); const j=await r.json(); if(!r.ok)throw new Error(j.error); h.textContent=t('Done.'); choose(role,j);}
+  catch(e){h.innerHTML='<span class="msg">'+esc(e.message)+'</span>'}
+}
+async function youtube(role){
+  const m=$('#ytmsg-'+role), url=$('#yt-'+role).value.trim(); if(!url)return;
+  m.textContent=t('Downloading… this can take a minute.'); $('#ytgo-'+role).disabled=true;
+  try{const r=await fetch('/api/youtube',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})}); const j=await r.json(); if(!r.ok)throw new Error(j.error); m.textContent=t('Downloaded.'); choose(role,j);}
+  catch(e){m.innerHTML='<span class="msg">'+esc(e.message)+'</span>'}
+  $('#ytgo-'+role).disabled=false;
+}
+function choose(role,v){
+  sel[role]={...v,start:'',end:''};
+  const c=$('#chosen-'+role); c.classList.add('on');
+  c.innerHTML=`<video controls src="${v.url}" id="pv-${role}"></video>
+   <div class="meta"><b>${esc(v.title)}</b><br>${fmt(v.duration)} s · ${v.width}×${v.height} · ${fmt(v.fps,0)} fps</div>
+   <label>Use only this part (seconds, optional)</label>
+   <div class="row"><div><label>From</label><input type="number" id="st-${role}" min="0" step="0.1" placeholder="0"></div>
+     <button class="btn" data-t="st">⟵ now</button>
+     <div><label>To</label><input type="number" id="en-${role}" min="0" step="0.1" placeholder="end"></div>
+     <button class="btn" data-t="en">⟵ now</button></div>
+   <div class="hint">Play the video, pause where the squat starts / ends and press “now”.</div>`;
+  trNode(c);
+  $('#st-'+role).oninput=e=>sel[role].start=e.target.value; $('#en-'+role).oninput=e=>sel[role].end=e.target.value;
+  $$('button[data-t]',c).forEach(b=>b.onclick=()=>{const t=$('#pv-'+role).currentTime.toFixed(1); const inp=$('#'+b.dataset.t+'-'+role); inp.value=t; inp.dispatchEvent(new Event('input'))});
+  update();
+}
+async function loadLib(){
+  const lib=await (await fetch('/api/library')).json();
+  ['ref','usr'].forEach(role=>{
+    const el=$('#lib-'+role);
+    el.innerHTML=lib.length?'':'<span class="hint">'+t('No videos in data/videos yet - use another tab.')+'</span>';
+    lib.forEach(v=>{const b=document.createElement('button');b.innerHTML=`${esc(v.title)}<small>${fmt(v.duration)} s · ${v.width}×${v.height}</small>`;b.onclick=()=>choose(role,v);el.appendChild(b)});
+  });
+}
+
+/* ---------- camera */
+let stream,rec,chunks=[];
+function camOff(){ if(rec&&rec.state!=='inactive')return false; if(stream)stream.getTracks().forEach(t=>t.stop()); stream=null;
+  const v=$('#camv'); if(v)v.srcObject=null; return true }
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+function camSetup(){
+  const msg=$('#cam-msg');
+  $('#cam-on').onclick=async()=>{
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});
+      $('#camv').srcObject=stream;$('#cam-rec').disabled=false;$('#cam-on').disabled=true;$('#cam-off').disabled=false;msg.textContent=t('Camera on. Step back until you are fully in the picture.');$('#cam-on').textContent=t('Camera running');}
+    catch(e){msg.innerHTML='<span class="msg">'+t('Could not open the camera: ')+esc(e.message)+'</span>'}
+  };
+  $('#cam-rec').onclick=async()=>{
+    const cd=+$('#cam-cd').value||0,c=$('#count');$('#cam-rec').disabled=true;
+    c.style.display='flex';for(let i=cd;i>0;i--){c.textContent=i;await new Promise(r=>setTimeout(r,1000))}c.style.display='none';
+    chunks=[];const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+    rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4e6}:{});
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=async()=>{$('#rectag').style.display='none';msg.textContent=t('Processing the recording…');
+      const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});const fd=new FormData();
+      fd.append('file',blob,'recording.'+(blob.type.includes('mp4')?'mp4':'webm'));fd.append('normalise','1');
+      try{const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();if(!r.ok)throw new Error(j.error);msg.textContent=t('Recording saved and selected below.');choose('usr',j)}
+      catch(e){msg.innerHTML='<span class="msg">'+esc(e.message)+'</span>'}
+      $('#cam-rec').disabled=!stream;$('#cam-stop').disabled=true;$('#cam-off').disabled=!stream;};
+    rec.start();$('#rectag').style.display='block';$('#cam-stop').disabled=false;$('#cam-off').disabled=true;msg.textContent=t('Recording… do your squat(s), then press Stop.');
+  };
+  $('#cam-stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+  $('#cam-off').onclick=()=>{ if(!camOff()){msg.textContent=t('Stop the recording first, then turn the camera off.');return}
+    $('#cam-rec').disabled=true;$('#cam-off').disabled=true;$('#cam-on').disabled=false;$('#cam-on').textContent=t('Start camera');msg.textContent=t('Camera is off. Your recording (if any) stays selected below.') };
+}
+
+/* ---------- run */
+function update(){const ok=sel.ref&&sel.usr;$('#go').disabled=!ok;$('#msg').textContent=ok?'':t('Choose both videos to start.')}
+function options(){return {pose:$('#o-pose').value,mirror:$('#o-mirror').value,min_drop:$('#o-drop').value,proportions:$('#o-prop').value,anchor:$('#o-anchor').value,rotation:$('#o-rot').value,
+  ref_rep:$('#o-refrep').value,band:$('#o-band').value,arm_weight:$('#o-armw').value,no_split:$('#o-nosplit').checked}}
+$('#go').onclick=async()=>{
+  $('#go').disabled=true;$('#msg').textContent='';$('#result').innerHTML='';$('#prog').classList.add('on');$('#log').textContent='';
+  const keep=v=>({path:v.path,title:v.title,start:v.start,end:v.end});
+  const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:keep(sel.ref),usr:keep(sel.usr),options:options()})});
+  const j=await r.json();if(!r.ok){$('#msg').textContent=j.error;$('#go').disabled=false;return}
+  poll(j.id);
+};
+let pollFails=0;
+async function poll(id){
+  let j;
+  try{const rr=await fetch('/api/job/'+id);const tx=await rr.text();j=JSON.parse(tx.replace(/\bNaN\b|-?Infinity\b/g,'null'));pollFails=0}
+  catch(e){
+    pollFails++;
+    $('#msg').textContent=t('Waiting for the server…')+' ('+pollFails+') '+t('If this stays, look at the PowerShell window and open the History tab later.');
+    return setTimeout(()=>poll(id),Math.min(5000,1500*pollFails));
+  }
+  $('#msg').textContent='';
+  $$('#steps div').forEach((d,i)=>d.className=i+1<j.stage?'ok':i+1===j.stage?'act':'');
+  $('#log').textContent=j.log.join('\n')+(j.status==='running'?`\n… ${j.seconds} ${t('s (still working - the rendering step is the slowest)')}`:'');$('#log').scrollTop=1e9;
+  if(j.status==='running')return setTimeout(()=>poll(id),1200);
+  $('#go').disabled=false;
+  if(j.status==='error'){$('#msg').textContent=j.error;return}
+  $$('#steps div').forEach(d=>d.className='ok');
+  try{renderResult($('#result'),j.result);$('#result').scrollIntoView({behavior:'smooth'})}
+  catch(e){$('#msg').textContent=t('The result is ready but could not be shown')+' ('+e.message+'). '+t('Open the History tab.')}
+}
+
+/* ---------- result */
+function weakestOverall(reps){
+  const use=reps.filter(x=>x.reliable!==false&&x.limb_match_pct),pool=use.length?use:reps.filter(x=>x.limb_match_pct),acc={};
+  pool.forEach(x=>Object.entries(x.limb_match_pct).forEach(([k,v])=>{if((x.limb_judged_pct?.[k]??100)>=20&&v!=null)(acc[k]=acc[k]||[]).push(v)}));
+  const arr=Object.entries(acc).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>a[1]-b[1]);
+  return arr.length?{limb:arr[0][0],pct:arr[0][1]}:null;
+}
+function qualityBanners(m,avg,weak){
+  let h='';
+  const bad=(m.reps||[]).filter(x=>x.reliable===false);
+  if(bad.length){
+    h+=`<div class="warnb">⚠ ${esc(t('Repetition(s) {list} may be unreliable: the knee angle was measured in too few frames. Their numbers are shown but should not be trusted.').replace('{list}',bad.map(x=>'#'+x.rep).join(', ')))}</div>`;
+  }
+  const c=m.camera_tilt_hint;
+  if(c&&c.suspected){
+    h+=`<div class="warnb">⚠ ${esc(t('The camera may be tilted by about {d}°: trunk, thighs and shanks are all rotated the same way. If the camera really is tilted, set “Camera tilt correction” to one rotation for the whole clip in the settings and compare again. If you really leaned that way, ignore this.').replace('{d}',fmt(Math.abs(c.estimated_deg),0)))}</div>`;
+  }
+  if(weak&&weak.pct<50){
+    const lead=avg>=70?'Overall match is high, but {limb} differs (only {p}% match).':'The weakest limb, {limb}, matches only {p}%.';
+    h+=`<div class="warnb alert">⛔ ${esc(t(lead).replace('{limb}',t(weak.limb)).replace('{p}',fmt(weak.pct,0)))}</div>`;
+  }
+  return h;
+}
+function viewBanner(m){
+  const v=m.view; if(!v||(v.level!=='warning'&&v.level!=='severe'))return '';
+  const txt=t('Camera views differ: the reference is a {ref} view, yours is a {usr} view ({d}° apart). A 2D comparison cannot remove this, so the differences below may come from the camera angle and not from your movement. For a fair result film from the same side as the reference.')
+    .replace('{ref}',t(v.reference_label)).replace('{usr}',t(v.user_label)).replace('{d}',fmt(v.difference_deg,0));
+  return `<div class="warnb">⚠ ${esc(txt)}</div>`;
+}
+function renderResult(el,r){
+  const m=r.metrics,reps=m.reps||[],avg=reps.length?reps.reduce((s,x)=>s+x.match_pct,0)/reps.length:NaN;
+  const f=m.feature_rmse_deg||{},lm=m.landmark_error_pct_of_height||{};
+  const limbs=Object.entries(m.per_limb_angle_error_deg_aligned||{}).filter(([k,v])=>v!=null).sort((a,b)=>b[1]-a[1]);
+  const LN={l_trunk:t('Left trunk'),r_trunk:t('Right trunk'),l_uarm:t('Left upper arm'),l_farm:t('Left forearm'),r_uarm:t('Right upper arm'),r_farm:t('Right forearm'),l_thigh:t('Left thigh'),l_shank:t('Left shank'),r_thigh:t('Right thigh'),r_shank:t('Right shank')};
+  const miss=m.missing_landmark_pct||{};
+  const weak=weakestOverall(reps),weakBad=weak&&weak.pct<50;
+  el.innerHTML=`
+  <h2 style="margin-top:28px">Result</h2>
+  ${viewBanner(m)}
+  ${qualityBanners(m,avg,weak)}
+  <div class="tiles">
+    <div class="tile"><b>${reps.length}</b><span>${t(reps.length==1?'repetition found':'repetitions found')}</span></div>
+    <div class="tile${weakBad?' alert':''}"><b>${fmt(avg,0)}%</b><span>overall match (whole body, arms weigh less)</span>${weak?`<small>${t('weakest limb')}: ${esc(t(weak.limb))} ${fmt(weak.pct,0)}%</small>`:''}</div>
+    <div class="tile"><b>${fmt(f.dtw)}°</b><span>pose difference after DTW<br>(${t('without')}: ${fmt(f.equal_index)}°)</span></div>
+    <div class="tile"><b>${fmt(lm.both)}%</b><span>landmark distance, % of height<br>(${t('no alignment')}: ${fmt(lm.none)}%)</span></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="legend"><span><i style="background:#257de0"></i>reference</span><span><i style="background:#f47230"></i>you</span><span><i style="background:#2fb86b"></i>limb matches</span><span><i style="background:#d92d20"></i>limb differs (&gt;15°)</span><span><i style="background:#9aa0a6"></i>not reliable</span></div>
+    ${r.video?`<video controls src="${r.video}"></video>`:'<div class="note">The video could not be written.</div>'}
+    <div class="dl hint" style="margin-top:10px">${r.video?`<a href="${r.video}" download>⬇ aligned_overlay.mp4</a>`:''}${r.ablation?`<a href="${r.ablation}" download>⬇ 4-panel comparison.mp4</a>`:''}${Object.entries(r.downloads).filter(([k,v])=>v).map(([k,v])=>`<a href="${v}" download>⬇ ${k}</a>`).join('')}</div>
+    <div class="hint">If the video does not play in your browser, install ffmpeg (then it is re-encoded to H.264) or open the downloaded file.</div>
+  </div>
+  <h3>Per repetition</h3>
+  <div class="card"><table><thead><tr><th>#</th><th class="n">Time (s)</th><th class="n">Tempo</th><th class="n">Depth (knee °)</th><th class="n">Template depth</th><th class="n">Pose diff (°)</th><th>Overall match</th><th>Weakest limb</th><th>Biggest difference</th></tr></thead><tbody>
+  ${reps.map(x=>`<tr><td${x.reliable===false?` title="${esc(x.reason||'')}"`:''}>${x.reliable===false?'⚠ ':''}${x.rep}</td><td class="n">${fmt(x.duration_s,2)}</td><td class="n">${fmt(x.tempo_vs_template,2)}×</td><td class="n">${fmt(x.depth_knee_deg,0)}</td><td class="n">${fmt(x.template_depth_knee_deg,0)}</td><td class="n">${fmt(x.pose_rmse_deg)}</td>
+   <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar-in" style="flex:1"><i style="width:${x.match_pct}%"></i></div><span>${fmt(x.match_pct,0)}%</span></div></td><td class="${x.weakest_limb&&x.weakest_limb_match_pct<50?'bad':''}">${x.weakest_limb?`${esc(t(x.weakest_limb))} ${fmt(x.weakest_limb_match_pct,0)}%`:(x.weakest_limb===null?t('not enough data'):'-')}</td><td>${esc(LN[x.worst_limb]||t(x.worst_limb))} (${fmt(x.worst_limb_deg,0)}°)</td></tr>`).join('')}
+  </tbody></table><p class="hint">Tempo &gt; 1 = slower than the reference repetition. Depth = smallest knee angle (smaller = deeper).</p><p class="hint">A high percentage means the movement looks similar to the reference. It does not mean the squat is performed correctly.</p></div>
+  <div class="grid2" style="margin-top:18px">
+   <div><h3>Where you differ (angle, aligned)</h3><div class="card"><table><tbody>${limbs.map(([k,v])=>`<tr><td>${LN[k]||k}</td><td class="n ${v>15?'bad':''}">${fmt(v)}°</td></tr>`).join('')}</tbody></table></div></div>
+   <div><h3>Details</h3><div class="card"><table><tbody>
+     <tr><td>Camera view reference / you</td><td class="n">${m.view?`${t(m.view.reference_label)} (${fmt(m.view.reference_deg,0)}°) / ${t(m.view.user_label)} (${fmt(m.view.user_deg,0)}°)`:'-'}</td></tr>
+     <tr><td>Reference mirrored</td><td class="n">${t(m.reference_mirrored?'yes':'no')}</td></tr>
+     <tr><td>Estimator</td><td class="n">${esc(r.meta.options?.pose||'mediapipe')}</td></tr>
+     <tr><td>Scale user / reference</td><td class="n">${fmt(m.scale,3)}</td></tr>
+     <tr><td>Bone factors trunk / thigh / shank</td><td class="n">${m.bone_scale_vs_height_scale?['trunk','thigh','shank'].map(k=>fmt(m.bone_scale_vs_height_scale[k],2)).join(' / '):'-'}</td></tr>
+     <tr><td>Rotation applied</td><td class="n">${fmt(m.rotation_deg)}°</td></tr>
+     <tr><td>Reference repetitions (template)</td><td class="n">${m.n_ref_reps} (#${m.template_rep})</td></tr>
+     <tr><td>Landmarks missing: reference / you</td><td class="n">${fmt(miss.reference)}% / ${fmt(miss.user)}%</td></tr>
+     <tr><td>Pose difference equal / linear / DTW</td><td class="n">${fmt(f.equal_index)} / ${fmt(f.linear)} / ${fmt(f.dtw)}°</td></tr>
+     <tr><td>Landmark distance none / time / space / both</td><td class="n">${['none','time','space','both'].map(k=>fmt(lm[k])).join(' / ')}%</td></tr>
+   </tbody></table></div></div></div>
+  <h3>Figures</h3>
+  <div class="imgs">
+   ${r.images.temporal?`<figure><img src="${r.images.temporal}"><figcaption>Time alignment: DTW path and reference frame matched to each of your frames.</figcaption></figure>`:''}
+   ${r.images.limbs?`<figure><img src="${r.images.limbs}"><figcaption>Limb differences over time.</figcaption></figure>`:''}
+   ${r.images.reps?`<figure><img src="${r.images.reps}"><figcaption>Repetitions of your set.</figcaption></figure>`:''}
+   ${r.images.key?`<figure><img src="${r.images.key}"><figcaption>Same frame without alignment, time only, space only, and both.</figcaption></figure>`:''}
+   ${r.images.difficult?`<figure><img src="${r.images.difficult}"><figcaption>Frame with the biggest difference.</figcaption></figure>`:''}
+  </div>
+  ${r.ablation?`<h3>Ablation video (4 panels)</h3><div class="card"><video controls src="${r.ablation}"></video><p class="hint">No alignment · time only · space only · both: shows what each step contributes.</p></div>`:''}`;
+  trNode(el);
+}
+
+/* ---------- history */
+async function loadHistory(){
+  const h=await (await fetch('/api/runs')).json();
+  $('#hist-t tbody').innerHTML=h.length?h.map(x=>`<tr class="hist" data-id="${x.id}"><td>${esc(x.meta.when||x.id)}</td><td>${esc(x.meta.ref)}</td><td>${esc(x.meta.usr)}</td><td class="n">${x.reps}</td><td>${x.match.map(v=>fmt(v,0)+'%').join(' · ')}</td><td><button class="btn del" data-id="${x.id}" data-up="${(x.meta.usr_path||'').startsWith('data/uploads/')||(x.meta.ref_path||'').startsWith('data/uploads/')?1:0}" title="${t('Delete')}">🗑</button></td></tr>`).join(''):'<tr><td colspan="6" class="hint">'+t('Nothing yet.')+'</td></tr>';
+  $$('.hist').forEach(tr=>tr.onclick=async()=>{renderResult($('#hist-res'),await (await fetch('/api/run/'+tr.dataset.id)).json());$('#hist-res').scrollIntoView({behavior:'smooth'})});
+  $$('.hist .del').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    if(!confirm(t('Delete this comparison from the history?')))return;
+    const vids=b.dataset.up==='1'&&confirm(t('Also delete the recorded or uploaded video it used (only if no other comparison uses it)?'));
+    const r=await fetch('/api/run/'+b.dataset.id+(vids?'?videos=1':''),{method:'DELETE'});
+    if(!r.ok){alert(t('Could not delete.'));return}
+    $('#hist-res').innerHTML='';loadHistory();
+  });
+  loadUploads();
+}
+async function loadUploads(){
+  const box=$('#up-list'),u=await (await fetch('/api/uploads')).json();
+  box.innerHTML=u.length?u.map(x=>`<div class="upit"><video controls preload="metadata" src="${x.url}"></video>
+    <div class="meta">${esc(x.when.replace('T',' '))}<br>${fmt(x.duration)} s · ${x.width}×${x.height} · ${x.size_mb} MB${x.used_in?` · ${t('used')} ${x.used_in}×`:''}</div>
+    <button class="btn del" data-id="${x.id}">🗑 ${t('Delete')}</button></div>`).join(''):'<span class="hint">'+t('No recordings or uploaded files.')+'</span>';
+  $$('.upit .del').forEach(b=>b.onclick=async()=>{
+    if(!confirm(t('Delete this video file permanently?')))return;
+    const r=await fetch('/api/upload/'+b.dataset.id,{method:'DELETE'});
+    if(!r.ok){alert(t('Could not delete.'));return}
+    loadUploads();
+  });
+}
+
+/* ---------- evidence */
+const CASE=Object.fromEntries(Object.entries({speed:'Different speed + 1 s pause',scale_shift:'Different position and size',combined:'Speed + position + size',occlusion:'Legs hidden for 1.3 s',tilt:'Camera tilted 8°',tilt_rot:'Tilted 8°, rotation correction on',set10:'Set of 10 repetitions, slowing down',real_pair:'Two real people'}).map(([k,v])=>[k,t(v)]));
+async function loadEvidence(){
+  const e=await (await fetch('/api/evidence')).json(),box=$('#ev');
+  let h='';
+  if(e.results.length)h+=`<h3>1 · Alignment with known truth</h3><div class="card"><table><thead><tr><th>Test video</th><th class="n">Pose error, equal index</th><th class="n">linear</th><th class="n">DTW</th><th class="n">Landmark error: none</th><th class="n">both</th></tr></thead><tbody>
+   ${e.results.map(r=>`<tr><td>${esc(CASE[r.case]||r.case)}</td><td class="n">${fmt(r.pose_err_equal_index)}°</td><td class="n">${fmt(r.pose_err_linear)}°</td><td class="n good">${fmt(r.pose_err_dtw)}°</td><td class="n">${fmt(r.landmark_err_none)}%</td><td class="n good">${fmt(r.landmark_err_both)}%</td></tr>`).join('')}</tbody></table>
+   <p class="hint">Pose error: joint-angle difference between the reference frame the method picked and the true one. Landmark error in % of body height.</p></div>`;
+  if(e.backends.length){const cs=[...new Set(e.backends.map(r=>r.case))],bs=['mediapipe','yolo','fusion'];
+   h+=`<h3>2 · Which pose estimator?</h3><div class="card"><table><thead><tr><th>Test video</th>${bs.map(b=>`<th class="n">${b}: ${t('missing %')}</th><th class="n">${t('pose err °')}</th>`).join('')}</tr></thead><tbody>
+   ${cs.map(c=>`<tr><td>${esc(CASE[c]||c)}</td>${bs.map(b=>{const r=e.backends.find(x=>x.case===c&&x.backend===b);return r?`<td class="n">${fmt(r.missing_pct_user)}</td><td class="n">${(r.pose_err_dtw===''||r.pose_err_dtw==='nan')?fmt(r.feature_rmse_dtw)+'*':fmt(r.pose_err_dtw)}</td>`:'<td></td><td></td>'}).join('')}</tr>`).join('')}</tbody></table>
+   <p class="hint">* real pair has no ground truth: feature RMSE shown. YOLO alone finds a spurious repetition in the reference video (jittery standing knee angle) and picks the wrong template; fusion helps when landmarks are hidden.</p></div>`}
+  if(e.temporal.length){const cs=['speed','scale_shift','combined','occlusion','tilt','set10'];
+   h+=`<h3>3 · Why DTW, and why these features?</h3><div class="card"><table><thead><tr><th>Method</th>${cs.map(c=>`<th class="n">${c}</th>`).join('')}<th class="n">mean</th></tr></thead><tbody>
+   ${e.temporal.map(r=>`<tr class="${r.method.includes('ours')?'hl':''}"><td>${esc(r.method)}</td>${cs.map(c=>`<td class="n">${fmt(r[c])}</td>`).join('')}<td class="n"><b>${fmt(r.mean)}</b></td></tr>`).join('')}</tbody></table>
+   ${e.images.temporal?`<img src="${e.images.temporal}" style="max-width:640px;width:100%;margin-top:12px">`:''}
+   <p class="hint">Mean joint-angle error (°) against ground truth. DTW on joint angles beats linear scaling and key-pose alignment; raw coordinates are poor features. The feature weights make no measurable difference on these single-person tests.</p></div>`}
+  if(e.procrustes){const p=e.procrustes;
+   h+=`<h3>4 · One consistent transform vs. per-frame Procrustes</h3><div class="card"><div class="grid2"><div><table><thead><tr><th></th><th class="n">ours</th><th class="n">per-frame Procrustes</th></tr></thead><tbody>
+   <tr><td>Trunk lean difference shown (true: 25°)</td><td class="n good">${fmt(p.trunk_difference_deg.ours)}°</td><td class="n bad">${fmt(p.trunk_difference_deg.procrustes)}°</td></tr>
+   <tr><td>Leg difference shown (true: 0°)</td><td class="n good">${fmt(p.leg_difference_deg_should_be_0.ours)}°</td><td class="n bad">${fmt(p.leg_difference_deg_should_be_0.procrustes)}°</td></tr>
+   <tr><td>Legs falsely flagged red</td><td class="n good">${fmt(p.leg_segments_falsely_flagged_pct.ours,0)}%</td><td class="n bad">${fmt(p.leg_segments_falsely_flagged_pct.procrustes,0)}%</td></tr>
+   <tr><td>Mean joint distance (% height)</td><td class="n">${fmt(p.mean_joint_distance_pct_height.ours)}</td><td class="n">${fmt(p.mean_joint_distance_pct_height.procrustes)}</td></tr></tbody></table>
+   <p class="hint">A per-frame fit brings joints closer only by rotating real errors away and spreading them over correct limbs.</p></div>
+   ${e.images.procrustes?`<img src="${e.images.procrustes}" style="width:100%">`:''}</div></div>`}
+  if(e.proportion){const q=e.proportion;
+   h+=`<h3>5 · Body proportions</h3><div class="card"><p style="margin:0">A skeleton rebuilt with trunk ×0.88, thigh ×1.18, shank ×1.10: landmark error <b>${fmt(q.landmark_error_plain_pct)}%</b> with scale only → <b class="good">${fmt(q.landmark_error_adapted_pct)}%</b> with proportion adaptation.</p></div>`}
+  box.innerHTML=h||'<div class="note">Run <code>python evaluate.py</code>, <code>compare_pose.py</code>, <code>temporal_experiment.py</code> and <code>procrustes_demo.py</code> to fill this page.</div>';
+  trNode(box);
+}
+
+['ref','usr'].forEach(buildSource);loadLib();update();
+</script>
+</body>
+</html>
